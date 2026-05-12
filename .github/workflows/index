@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FTTH — Planta Interna</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #0f1720;
+    --card: #131d2a;
+    --border: #1e2f42;
+    --accent: #00c8ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff8f;
+    --text: #d4e8f7;
+    --muted: #5a7a96;
+    --heading: #Rajdhani;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.2rem 4rem;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0 1rem;
+  }
+
+  .label-top {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    line-height: 1;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 1.2rem auto 0;
+  }
+
+  /* Nav tabs */
+  .tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.55rem 1rem;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Sections */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+  }
+
+  .card.orange::before { background: var(--accent2); }
+  .card.green::before { background: var(--accent3); }
+
+  .card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .card.orange h3 { color: var(--accent2); }
+  .card.green h3 { color: var(--accent3); }
+
+  .card p, .card li {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .card ul { padding-left: 1.2rem; }
+  .card li { margin-bottom: 0.3rem; }
+
+  /* Diagram area */
+  .diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    margin-bottom: 1.2rem;
+    text-align: center;
+  }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 1rem 0;
+  }
+
+  .node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.5rem 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .node.olt { border-color: var(--accent); color: var(--accent); }
+  .node.splitter { border-color: var(--accent2); color: var(--accent2); }
+  .node.onu { border-color: var(--accent3); color: var(--accent3); }
+
+  .arrow {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: bold;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    margin-bottom: 1rem;
+  }
+
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    background: var(--surface);
+  }
+
+  td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid rgba(30,47,66,0.5);
+    color: var(--text);
+  }
+
+  tr:hover td { background: rgba(0,200,255,0.03); }
+
+  /* Tag badges */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .badge.blue { color: var(--accent); border-color: var(--accent); background: rgba(0,200,255,0.06); }
+  .badge.orange { color: var(--accent2); border-color: var(--accent2); background: rgba(255,107,53,0.06); }
+  .badge.green { color: var(--accent3); border-color: var(--accent3); background: rgba(57,255,143,0.06); }
+
+  /* Quiz */
+  .quiz-q {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-q .q-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.1em;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .opt:hover { border-color: var(--accent); color: #fff; }
+  .opt.correct { border-color: var(--accent3); background: rgba(57,255,143,0.08); color: var(--accent3); }
+  .opt.wrong { border-color: var(--accent2); background: rgba(255,107,53,0.08); color: var(--accent2); }
+  .opt.disabled { pointer-events: none; }
+
+  .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    min-width: 18px;
+    padding-top: 1px;
+  }
+
+  .feedback {
+    display: none;
+    margin-top: 0.8rem;
+    padding: 0.7rem 1rem;
+    border-radius: 3px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(57,255,143,0.07); border: 1px solid rgba(57,255,143,0.3); color: var(--accent3); }
+  .feedback.wrong { background: rgba(255,107,53,0.07); border: 1px solid rgba(255,107,53,0.3); color: var(--accent2); }
+
+  /* Score bar */
+  #score-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.4rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  #score-bar .label { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; }
+  #score-bar .val { font-family: 'IBM Plex Mono', monospace; font-size: 1.2rem; font-weight: 600; color: var(--accent); }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 80px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Reset btn */
+  .btn-reset {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--muted);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Section title */
+  .sec-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .sec-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .highlight { color: var(--accent); font-weight: 500; }
+  .highlight2 { color: var(--accent2); font-weight: 500; }
+  .highlight3 { color: var(--accent3); font-weight: 500; }
+
+  /* Glossary */
+  .glos-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(30,47,66,0.6);
+    align-items: flex-start;
+  }
+
+  .glos-term {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    min-width: 110px;
+    padding-top: 2px;
+  }
+
+  .glos-def { font-size: 0.85rem; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="label-top">// Teracom · Querétaro · 2026</div>
+    <h1>FTTH <span>Planta</span> Interna</h1>
+    <p class="subtitle">Fiber To The Home — Infraestructura de Redes Digitales</p>
+    <div class="divider"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showTab('conceptos')">Conceptos</button>
+    <button class="tab" onclick="showTab('arquitectura')">Arquitectura</button>
+    <button class="tab" onclick="showTab('elementos')">Elementos</button>
+    <button class="tab" onclick="showTab('estandares')">Estándares</button>
+    <button class="tab" onclick="showTab('quiz')">Quiz 🎯</button>
+    <button class="tab" onclick="showTab('glosario')">Glosario</button>
+  </nav>
+
+  <!-- CONCEPTOS -->
+  <div class="section active" id="conceptos">
+    <div class="sec-title">¿Qué es FTTH?</div>
+
+    <div class="card">
+      <h3>Definición General</h3>
+      <p><span class="highlight">FTTH (Fiber To The Home)</span> es una arquitectura de red de acceso en la que la fibra óptica llega directamente hasta la residencia del usuario final, desde la central del operador hasta el domicilio.</p>
+      <br>
+      <p>A diferencia de FTTB (edificio), FTTC (acera) o FTTN (nodo), en FTTH <span class="highlight">no hay cobre en el último tramo</span>, lo que permite velocidades simétricas de hasta varios Gbps.</p>
+    </div>
+
+    <div class="card orange">
+      <h3>Planta Interna vs Planta Externa</h3>
+      <ul>
+        <li><span class="highlight2">Planta Externa:</span> Todo lo que está fuera del edificio/residencia — ductos, postes, cámaras, cables de distribución, splitters primarios.</li>
+        <li><span class="highlight3">Planta Interna:</span> Todo lo que está dentro del edificio o residencia — desde el punto de demarcación (roseta/NAP) hasta el equipo del usuario (ONT/ONU).</li>
+      </ul>
+    </div>
+
+    <div class="card green">
+      <h3>¿Por qué importa la Planta Interna?</h3>
+      <ul>
+        <li>Es donde ocurren la mayoría de las fallas post-instalación.</li>
+        <li>Define la calidad final del servicio (pérdidas ópticas, reflectancias).</li>
+        <li>Incluye las certificaciones y pruebas OTDR/ópticas finales.</li>
+        <li>Involucra normativas de instalación en inmuebles (NOM, RETIE, etc.).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Ventajas del FTTH</h3>
+      <ul>
+        <li>Velocidades simétricas de <span class="highlight">100 Mbps hasta 10 Gbps</span></li>
+        <li>Baja latencia (~1-5 ms punto a punto)</li>
+        <li>Insensible a interferencia electromagnética (EMI)</li>
+        <li>Distancias de hasta <span class="highlight">20 km</span> sin amplificadores (GPON)</li>
+        <li>Vida útil de la fibra: <span class="highlight">>25 años</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ARQUITECTURA -->
+  <div class="section" id="arquitectura">
+    <div class="sec-title">Arquitectura PON</div>
+
+    <div class="diagram">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;color:var(--muted);margin-bottom:1rem;letter-spacing:0.08em;">TOPOLOGÍA GENERAL FTTH</div>
+      <div class="flow">
+        <div class="node olt">OLT<br><span style="font-size:0.6rem;color:var(--muted)">Central</span></div>
+        <div class="arrow">──────</div>
+        <div class="node splitter">Splitter<br><span style="font-size:0.6rem;color:var(--muted)">1:N Planta Ext.</span></div>
+        <div class="arrow">──────</div>
+        <div class="node splitter">NAP/Roseta<br><span style="font-size:0.6rem;color:var(--muted)">Demarcación</span></div>
+        <div class="arrow">──────</div>
+        <div class="node onu">ONT/ONU<br><span style="font-size:0.6rem;color:var(--muted)">Planta Int.</span></div>
+        <div class="arrow">──</div>
+        <div class="node" style="border-color:#888;color:#aaa">LAN/WiFi<br><span style="font-size:0.6rem;color:var(--muted)">Usuario</span></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:0.8rem;">El límite Planta Externa / Planta Interna es la <span style="color:var(--accent2)">NAP / Caja de Roseta</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Segmentos de la red FTTH</h3>
+      <table>
+        <tr><th>Segmento</th><th>Desde</th><th>Hasta</th><th>Tipo</th></tr>
+        <tr><td>Feeder</td><td>OLT (CO)</td><td>Splitter primario</td><td class="mono" style="color:var(--accent);font-size:0.78rem">Planta Ext.</td></tr>
+        <tr><td>Distribución</td><td>Splitter primario</td><td>Splitter secundario / NAP</td><td class="mono" style="color:var(--accent);font-size:0.78rem">Planta Ext.</td></tr>
+        <tr><td>Acometida</td><td>NAP</td><td>Roseta óptica</td><td class="mono" style="color:var(--accent2);font-size:0.78rem">Transición</td></tr>
+        <tr><td><strong>Instalación interior</strong></td><td>Roseta óptica</td><td>ONT/ONU</td><td class="mono" style="color:var(--accent3);font-size:0.78rem">Planta Int.</td></tr>
+        <tr><td><strong>CPE</strong></td><td>ONT/ONU</td><td>Dispositivos LAN</td><td class="mono" style="color:var(--accent3);font-size:0.78rem">Planta Int.</td></tr>
+      </table>
+    </div>
+
+    <div class="card orange">
+      <h3>Tipos de PON (Passive Optical Network)</h3>
+      <table>
+        <tr><th>Estándar</th><th>Down</th><th>Up</th><th>Split</th></tr>
+        <tr><td>BPON</td><td>622 Mbps</td><td>155 Mbps</td><td>1:32</td></tr>
+        <tr><td>EPON (IEEE 802.3ah)</td><td>1 Gbps</td><td>1 Gbps</td><td>1:32</td></tr>
+        <tr><td><strong>GPON (ITU G.984)</strong></td><td>2.4 Gbps</td><td>1.2 Gbps</td><td>1:128</td></tr>
+        <tr><td>XGS-PON (G.9807)</td><td>10 Gbps</td><td>10 Gbps</td><td>1:256</td></tr>
+        <tr><td>NG-PON2</td><td>40 Gbps</td><td>10 Gbps</td><td>1:256</td></tr>
+      </table>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">En México el más desplegado actualmente es <span style="color:var(--accent2)">GPON</span>.</p>
+    </div>
+
+    <div class="card green">
+      <h3>Longitudes de onda GPON</h3>
+      <ul>
+        <li>Downstream (OLT → ONT): <span class="highlight3">1490 nm</span></li>
+        <li>Upstream (ONT → OLT): <span class="highlight3">1310 nm</span></li>
+        <li>Video RF overlay (opcional): <span class="highlight3">1550 nm</span></li>
+        <li>Una sola fibra — técnica <span class="highlight3">WDM (Wave Division Multiplexing)</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ELEMENTOS -->
+  <div class="section" id="elementos">
+    <div class="sec-title">Elementos — Planta Interna</div>
+
+    <div class="card">
+      <h3>ONT / ONU — Equipo de Usuario</h3>
+      <p>La <span class="highlight">ONT (Optical Network Terminal)</span> es el dispositivo instalado en el domicilio del cliente. Convierte la señal óptica a señales eléctricas (Ethernet, VoIP, RF).</p>
+      <br>
+      <ul>
+        <li><strong>ONT:</strong> Dispositivo standalone, administrado por el operador vía OMCI (OAM)</li>
+        <li><strong>ONU:</strong> Término más genérico, puede incluir funciones de router/WiFi</li>
+        <li>Se conecta a la roseta óptica mediante <span class="highlight">conector SC/APC (verde)</span></li>
+        <li>Requiere alimentación eléctrica (12V DC o PoE en algunos modelos)</li>
+      </ul>
+    </div>
+
+    <div class="card orange">
+      <h3>Roseta Óptica (Punto de Terminación Óptica)</h3>
+      <p>Es el <span class="highlight2">punto de demarcación</span> entre la red del operador y la instalación del cliente. Generalmente se instala en la pared o en una caja plástica.</p>
+      <br>
+      <ul>
+        <li>Lleva un conector <span class="highlight2">SC/APC</span> de cara al operador y otro hacia el ONT</li>
+        <li>Protege el empalme o la pigtail del cable drop con el cable interior</li>
+        <li>En edificios puede ser una roseta en cada piso</li>
+        <li>Pérdida de inserción aceptable: <span class="highlight2">≤ 0.5 dB</span></li>
+      </ul>
+    </div>
+
+    <div class="card green">
+      <h3>Cable de Distribución Interior (Drop Interior)</h3>
+      <ul>
+        <li><span class="highlight3">Cable simplex o dúplex LSZH</span> (Low Smoke Zero Halogen) para interiores</li>
+        <li>Fibra monomodo OS2 (ITU-T G.657.A1/A2) — tolerante a curvaturas pequeñas</li>
+        <li>Radio de curvatura mínimo: <span class="highlight3">5–10 mm</span> (G.657.A2)</li>
+        <li>Se instala en canaleta, tubería EMT o manguera corrugada</li>
+        <li>Color de chaqueta: <span class="highlight3">amarilla</span> (monomodo estándar)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Conectores y Empalmes</h3>
+      <table>
+        <tr><th>Tipo</th><th>Uso en FTTH</th><th>Pérdida típica</th></tr>
+        <tr><td><span class="badge blue">SC/APC</span></td><td>Roseta → ONT (verde, 8°)</td><td>≤ 0.3 dB</td></tr>
+        <tr><td><span class="badge blue">SC/UPC</span></td><td>ODF, patch panels</td><td>≤ 0.3 dB</td></tr>
+        <tr><td><span class="badge orange">LC/APC</span></td><td>Equipos activos (OLT port)</td><td>≤ 0.3 dB</td></tr>
+        <tr><td><span class="badge green">Empalme por fusión</span></td><td>Unión permanente de fibras</td><td>≤ 0.02 dB</td></tr>
+        <tr><td><span class="badge">Empalme mecánico</span></td><td>Emergencias, reparaciones</td><td>≤ 0.1 dB</td></tr>
+      </table>
+    </div>
+
+    <div class="card orange">
+      <h3>ODF — Optical Distribution Frame</h3>
+      <p>En instalaciones de edificio o empresa, el <span class="highlight2">ODF</span> es el panel de distribución óptica que termina el cable feeder y desde donde salen los cables hacia cada piso/unidad.</p>
+      <br>
+      <ul>
+        <li>Organiza pigtails, empalmes y conectores</li>
+        <li>Puede incluir splitters secundarios (1:8, 1:16)</li>
+        <li>Se instala en rack de 19" o en caja mural</li>
+      </ul>
+    </div>
+
+    <div class="card green">
+      <h3>Herramientas
